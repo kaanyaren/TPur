@@ -30,9 +30,9 @@ export default function GameContainer() {
     const initStore = async () => {
       await gameStore.init();
       setIsLoaded(true);
+      setHighscores(highscoreService.getHighscores());
     };
     initStore();
-    setHighscores(highscoreService.getHighscores());
   }, []);
 
   const startGame = (catId?: string) => {
@@ -356,7 +356,7 @@ export default function GameContainer() {
           
           <div className="flex flex-col gap-4 w-full max-w-xs shrink-0 pb-10">
             <button
-              onClick={startGame}
+              onClick={() => startGame()}
               className="flex h-16 w-full items-center justify-center rounded-2xl bg-white text-xl font-black text-red-600 shadow-xl transition-all hover:scale-105 active:scale-95"
             >
               {UI_TEXT.playAgain}

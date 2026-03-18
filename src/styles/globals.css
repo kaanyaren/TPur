@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+@theme {
+  --color-kategori-bilim: #0f9d58;
+  --color-kategori-tarih: #db4437;
+  --color-kategori-cografya: #4285f4;
+  --color-kategori-edebiyat: #f4b400;
+  --color-kategori-matematik: #9c27b0;
+  --color-kategori-genel-kultur: #ff5722;
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
