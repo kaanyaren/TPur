@@ -2,11 +2,12 @@
 
 import React, { useState, useEffect } from 'react';
 import { CATEGORIES, UI_TEXT } from '@/constants/game';
-import { Trophy, Loader2, ArrowRight } from 'lucide-react';
+import { Trophy, Loader2, ArrowRight, X } from 'lucide-react';
 import { gameStore } from '@/lib/gameStore';
+import { highscoreService, Highscore } from '@/lib/highscoreService';
 import { Question } from '@/types/game';
 
-type GameState = 'MENU' | 'PLAYING' | 'GAMEOVER';
+type GameState = 'MENU' | 'PLAYING' | 'GAMEOVER' | 'HIGHSCORES';
 
 export default function GameContainer() {
   const [gameState, setGameState] = useState<GameState>('MENU');
@@ -17,6 +18,10 @@ export default function GameContainer() {
   const [isAnswered, setIsAnswered] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
   const [activeCategoryId, setActiveCategoryId] = useState<string | undefined>(undefined);
+  const [highscores, setHighscores] = useState<Highscore[]>([]);
+  const [playerName, setPlayerName] = useState('');
+  const [isHighscoreEligible, setIsHighscoreEligible] = useState(false);
+  const [scoreSaved, setScoreSaved] = useState(false);
 
   useEffect(() => {
     const initStore = async () => {
@@ -24,11 +29,13 @@ export default function GameContainer() {
       setIsLoaded(true);
     };
     initStore();
+    setHighscores(highscoreService.getHighscores());
   }, []);
 
   const startGame = (catId?: string) => {
     if (!isLoaded) return;
     setScore(0);
+    setScoreSaved(false);
     setActiveCategoryId(catId);
     setGameState('PLAYING');
     loadNextQuestion(catId);
@@ -54,8 +61,18 @@ export default function GameContainer() {
       setScore(prev => prev + 1);
     } else {
       setTimeout(() => {
+        setIsHighscoreEligible(highscoreService.checkIfHighscore(score));
         setGameState('GAMEOVER');
       }, 1500);
+    }
+  };
+
+  const saveHighscore = () => {
+    if (playerName.trim()) {
+      highscoreService.saveScore(playerName, score);
+      setHighscores(highscoreService.getHighscores());
+      setScoreSaved(true);
+      setIsHighscoreEligible(false);
     }
   };
 
@@ -107,11 +124,55 @@ export default function GameContainer() {
           </button>
           
           <button
+            onClick={() => setGameState('HIGHSCORES')}
             className="flex h-16 w-full items-center justify-center gap-2 rounded-2xl border-4 border-indigo-100 bg-white text-xl font-bold text-indigo-600 shadow-md transition-all hover:bg-indigo-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-indigo-400"
           >
             <Trophy className="h-6 w-6" />
             {UI_TEXT.highscore}
           </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (gameState === 'HIGHSCORES') {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-indigo-50 p-6 dark:bg-zinc-950">
+        <div className="w-full max-w-2xl rounded-3xl bg-white p-8 shadow-2xl dark:bg-zinc-900">
+          <div className="flex items-center justify-between mb-8">
+            <h2 className="text-4xl font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-tight">
+              {UI_TEXT.highscore}
+            </h2>
+            <button 
+              onClick={() => setGameState('MENU')}
+              className="p-2 rounded-full bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700"
+            >
+              <X className="h-6 w-6 text-zinc-500" />
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            {highscores.length === 0 ? (
+              <div className="py-10 text-center text-zinc-400 font-medium italic">
+                Henüz kayıtlı bir skor yok...
+              </div>
+            ) : (
+              highscores.map((hs, idx) => (
+                <div 
+                  key={idx}
+                  className="flex items-center justify-between p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800 border-2 border-zinc-100 dark:border-zinc-700"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-600 text-white font-black">
+                      {idx + 1}
+                    </div>
+                    <span className="text-2xl font-bold text-zinc-800 dark:text-zinc-200">{hs.name}</span>
+                  </div>
+                  <span className="text-3xl font-black text-indigo-600 dark:text-indigo-400">{hs.score}</span>
+                </div>
+              ))
+            )}
+          </div>
         </div>
       </div>
     );
@@ -167,7 +228,7 @@ export default function GameContainer() {
 
           {isAnswered && isCorrect && (
             <button
-              onClick={loadNextQuestion}
+              onClick={() => loadNextQuestion()}
               className="mt-10 flex h-16 w-full items-center justify-center gap-2 rounded-2xl bg-zinc-900 text-xl font-black text-white transition-all hover:bg-black active:scale-95"
             >
               {UI_TEXT.nextQuestion}
@@ -181,15 +242,42 @@ export default function GameContainer() {
 
   if (gameState === 'GAMEOVER') {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-red-600 p-6 text-center text-white">
-        <Trophy className="h-24 w-24 mb-6 opacity-30" />
-        <h2 className="text-6xl font-black uppercase mb-4">{UI_TEXT.gameOver}</h2>
-        <div className="mb-12 rounded-3xl bg-white/20 px-10 py-6 backdrop-blur-md">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-red-600 p-6 text-center text-white overflow-y-auto">
+        <Trophy className="h-24 w-24 mb-6 opacity-30 shrink-0" />
+        <h2 className="text-6xl font-black uppercase mb-4 shrink-0">{UI_TEXT.gameOver}</h2>
+        
+        <div className="mb-8 rounded-3xl bg-white/20 px-10 py-6 backdrop-blur-md shrink-0">
           <div className="text-2xl font-bold opacity-80 mb-2 uppercase tracking-widest">{UI_TEXT.score}</div>
           <div className="text-8xl font-black">{score}</div>
         </div>
+
+        {isHighscoreEligible && !scoreSaved ? (
+          <div className="mb-8 w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl dark:bg-zinc-900">
+            <h3 className="text-2xl font-black text-zinc-900 dark:text-white mb-4 uppercase">
+              YENİ REKOR!
+            </h3>
+            <input
+              type="text"
+              placeholder={UI_TEXT.enterName}
+              value={playerName}
+              onChange={(e) => setPlayerName(e.target.value)}
+              className="mb-4 h-14 w-full rounded-2xl bg-zinc-100 px-4 text-xl font-bold text-zinc-900 outline-none focus:ring-4 focus:ring-indigo-300 dark:bg-zinc-800 dark:text-white dark:focus:ring-indigo-900"
+            />
+            <button
+              onClick={saveHighscore}
+              disabled={!playerName.trim()}
+              className="flex h-14 w-full items-center justify-center rounded-2xl bg-indigo-600 text-xl font-black text-white shadow-lg transition-all hover:bg-indigo-700 disabled:opacity-50"
+            >
+              {UI_TEXT.saveScore}
+            </button>
+          </div>
+        ) : scoreSaved && (
+          <div className="mb-8 font-black text-2xl uppercase animate-bounce">
+            SKOR KAYDEDİLDİ! 🏆
+          </div>
+        )}
         
-        <div className="flex flex-col gap-4 w-full max-w-xs">
+        <div className="flex flex-col gap-4 w-full max-w-xs shrink-0 pb-10">
           <button
             onClick={startGame}
             className="flex h-16 w-full items-center justify-center rounded-2xl bg-white text-xl font-black text-red-600 shadow-xl transition-all hover:scale-105 active:scale-95"
