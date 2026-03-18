@@ -42,7 +42,7 @@ At least one verification step emits structured diagnostics on failure: scripts/
 
 ## Tasks
 
-- [ ] **T01: Bootstrap Next.js + Tailwind (TypeScript)** `est:1h`
+- [x] **T01: Bootstrap Next.js + Tailwind (TypeScript)** `est:1h`
   - Why: Provides the real runtime and build system required by downstream slices and matches D001/D002 decisions.
   - Files: package.json, tsconfig.json, tailwind.config.js (created/modified by task), postcss.config.js
   - Do: Run `npx create-next-app@latest --ts` or equivalent to create a TypeScript Next.js app in the current directory; install Tailwind (tailwindcss, postcss, autoprefixer) and follow Tailwind setup (create tailwind.config.js, postcss.config.js, add Tailwind directives to globals.css). Ensure package.json includes scripts: dev, build, start, export.

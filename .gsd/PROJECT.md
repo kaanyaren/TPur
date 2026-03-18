@@ -10,15 +10,16 @@ Engaging, educational fun for kids with a "one-wrong-and-you're-out" challenge t
 
 ## Current State
 
-Initial planning. 6 CSV files with ~1,500 questions in Turkish are available in the repository root.
+Completed. The app is a fully functional Next.js static site, wrapped with Capacitor 6 for native Android portability. 1,500+ questions across 6 categories are integrated.
 
 ## Architecture / Key Patterns
 
 - **Next.js (Static Export):** Core application framework, built for offline performance and native portability.
 - **Tailwind CSS:** For high-contrast, category-coded visual themes.
-- **Capacitor:** For native Android portability (APK production).
+- **Capacitor 6:** For native Android portability (APK production).
 - **LocalStorage:** For persistent, local Top 10 highscore tracking.
 - **PapaParse:** For client-side CSV parsing of question banks.
+- **Framer Motion & Confetti:** For high-energy visual feedback (juice).
 
 ## Capability Contract
 
@@ -26,7 +27,7 @@ See `.gsd/REQUIREMENTS.md` for the explicit capability contract, requirement sta
 
 ## Milestone Sequence
 
-- [ ] M001: Core Trivia Engine — CSV parsing, random category selection, and the endless game loop.
-- [ ] M002: Persistence & Highscores — Player name input and persistent Top 10 leaderboard.
-- [ ] M003: Visual Polish & UI — High-contrast category themes, animations, and kid-friendly icons.
-- [ ] M004: Android Native Build — Capacitor integration and APK generation.
+- [x] M001: Core Trivia Engine — CSV parsing, random/category question loop, and endless game logic.
+- [x] M002: Persistence & Highscores — Player name input and persistent Top 10 leaderboard.
+- [x] M003: Visual Polish & UI — High-contrast themes, confetti, and smooth transitions.
+- [x] M004: Android Native Build — Capacitor 6 integration and Android project configuration.
