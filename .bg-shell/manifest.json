@@ -1,0 +1,16 @@
+[
+  {
+    "id": "a3df4174",
+    "label": "debug-shell",
+    "command": "bash -i",
+    "cwd": "D:\\TPur",
+    "ownerSessionFile": "C:\\Users\\kaany\\.gsd\\sessions\\--D--TPur--\\2026-03-18T08-56-00-980Z_5ce15ebc-fd63-456c-bfa3-ee8495310e77.jsonl",
+    "persistAcrossSessions": false,
+    "startedAt": 1773828315832,
+    "processType": "shell",
+    "group": null,
+    "readyPattern": null,
+    "readyPort": null,
+    "pid": 81436
+  }
+]
