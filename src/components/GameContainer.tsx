@@ -1,19 +1,39 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { CATEGORIES, UI_TEXT } from '@/constants/game';
-import { Trophy } from 'lucide-react';
+import { Trophy, Loader2 } from 'lucide-react';
+import { gameStore } from '@/lib/gameStore';
 
 type GameState = 'MENU' | 'PLAYING' | 'GAMEOVER';
 
 export default function GameContainer() {
   const [gameState, setGameState] = useState<GameState>('MENU');
   const [score, setScore] = useState(0);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    const initStore = async () => {
+      await gameStore.init();
+      setIsLoaded(true);
+    };
+    initStore();
+  }, []);
 
   const startGame = () => {
+    if (!isLoaded) return;
     setScore(0);
     setGameState('PLAYING');
   };
+
+  if (!isLoaded) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-zinc-50 dark:bg-zinc-950">
+        <Loader2 className="h-12 w-12 animate-spin text-indigo-600" />
+        <p className="mt-4 text-zinc-500 font-medium italic">Sorular yükleniyor...</p>
+      </div>
+    );
+  }
 
   if (gameState === 'MENU') {
     return (
