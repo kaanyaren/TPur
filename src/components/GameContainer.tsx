@@ -16,6 +16,7 @@ export default function GameContainer() {
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [isAnswered, setIsAnswered] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
+  const [activeCategoryId, setActiveCategoryId] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     const initStore = async () => {
@@ -25,15 +26,16 @@ export default function GameContainer() {
     initStore();
   }, []);
 
-  const startGame = () => {
+  const startGame = (catId?: string) => {
     if (!isLoaded) return;
     setScore(0);
+    setActiveCategoryId(catId);
     setGameState('PLAYING');
-    loadNextQuestion();
+    loadNextQuestion(catId);
   };
 
-  const loadNextQuestion = () => {
-    const nextQ = gameStore.getRandomQuestion();
+  const loadNextQuestion = (catId?: string) => {
+    const nextQ = gameStore.getRandomQuestion(catId || activeCategoryId);
     setCurrentQuestion(nextQ);
     setSelectedAnswer(null);
     setIsAnswered(false);
@@ -73,27 +75,35 @@ export default function GameContainer() {
 
   if (gameState === 'MENU') {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-zinc-50 p-4 text-center dark:bg-zinc-950">
-        <div className="mb-12 flex flex-col items-center gap-4">
-          <div className="grid grid-cols-3 gap-2">
-            {CATEGORIES.map((cat) => (
-              <div
-                key={cat.id}
-                className={`h-8 w-8 rounded-full ${cat.color} shadow-sm transition-transform hover:scale-110`}
-              />
-            ))}
-          </div>
-          <h1 className="text-5xl font-black tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-7xl">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-zinc-50 p-6 text-center dark:bg-zinc-950">
+        <div className="mb-10 flex flex-col items-center gap-4">
+          <h1 className="text-6xl font-black tracking-tight text-zinc-900 dark:text-zinc-50">
             {UI_TEXT.title}
           </h1>
         </div>
 
+        <div className="mb-8 grid w-full max-w-2xl grid-cols-2 gap-4 sm:grid-cols-3">
+          {CATEGORIES.map((cat) => {
+            const Icon = cat.icon;
+            return (
+              <button
+                key={cat.id}
+                onClick={() => startGame(cat.id)}
+                className={`flex h-24 flex-col items-center justify-center gap-2 rounded-2xl ${cat.color} ${cat.hoverColor} text-white shadow-lg transition-transform hover:scale-105 active:scale-95`}
+              >
+                <Icon className="h-6 w-6" />
+                <span className="font-bold">{cat.name}</span>
+              </button>
+            );
+          })}
+        </div>
+
         <div className="flex flex-col gap-4 w-full max-w-xs">
           <button
-            onClick={startGame}
-            className="flex h-16 w-full items-center justify-center rounded-2xl bg-indigo-600 text-xl font-bold text-white shadow-lg transition-all hover:scale-105 hover:bg-indigo-700 active:scale-95"
+            onClick={() => startGame()}
+            className="flex h-16 w-full items-center justify-center rounded-2xl bg-indigo-600 text-xl font-black text-white shadow-xl transition-all hover:scale-105 hover:bg-indigo-700 active:scale-95"
           >
-            {UI_TEXT.start}
+            Karışık Oyna
           </button>
           
           <button
