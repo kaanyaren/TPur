@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 import { CATEGORIES, UI_TEXT } from '@/constants/game';
-import { Trophy, Loader2 } from 'lucide-react';
+import { Trophy, Loader2, ArrowRight } from 'lucide-react';
 import { gameStore } from '@/lib/gameStore';
+import { Question } from '@/types/game';
 
 type GameState = 'MENU' | 'PLAYING' | 'GAMEOVER';
 
@@ -11,6 +12,10 @@ export default function GameContainer() {
   const [gameState, setGameState] = useState<GameState>('MENU');
   const [score, setScore] = useState(0);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [currentQuestion, setCurrentQuestion] = useState<Question | null>(null);
+  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+  const [isAnswered, setIsAnswered] = useState(false);
+  const [isCorrect, setIsCorrect] = useState(false);
 
   useEffect(() => {
     const initStore = async () => {
@@ -24,6 +29,37 @@ export default function GameContainer() {
     if (!isLoaded) return;
     setScore(0);
     setGameState('PLAYING');
+    loadNextQuestion();
+  };
+
+  const loadNextQuestion = () => {
+    const nextQ = gameStore.getRandomQuestion();
+    setCurrentQuestion(nextQ);
+    setSelectedAnswer(null);
+    setIsAnswered(false);
+    setIsCorrect(false);
+  };
+
+  const handleAnswer = (answer: string) => {
+    if (isAnswered) return;
+    
+    const correct = answer === currentQuestion?.correctAnswer;
+    setSelectedAnswer(answer);
+    setIsAnswered(true);
+    setIsCorrect(correct);
+
+    if (correct) {
+      setScore(prev => prev + 1);
+    } else {
+      setTimeout(() => {
+        setGameState('GAMEOVER');
+      }, 1500);
+    }
+  };
+
+  const getCategoryTheme = () => {
+    const cat = CATEGORIES.find(c => c.name === currentQuestion?.category);
+    return cat || CATEGORIES[0];
   };
 
   if (!isLoaded) {
@@ -67,25 +103,99 @@ export default function GameContainer() {
             {UI_TEXT.highscore}
           </button>
         </div>
-        
-        <div className="mt-16 text-zinc-400 font-medium">
-          Yaş 7-10 için özel
+      </div>
+    );
+  }
+
+  if (gameState === 'PLAYING' && currentQuestion) {
+    const theme = getCategoryTheme();
+    const CategoryIcon = theme.icon;
+
+    return (
+      <div className={`flex min-h-screen flex-col items-center p-6 ${theme.color} transition-colors duration-500`}>
+        <div className="flex w-full max-w-2xl items-center justify-between rounded-full bg-white/20 px-6 py-3 text-white backdrop-blur-sm shadow-sm">
+          <div className="flex items-center gap-2 font-bold text-lg">
+            <CategoryIcon className="h-6 w-6" />
+            {theme.name}
+          </div>
+          <div className="text-xl font-black">{UI_TEXT.score}: {score}</div>
+        </div>
+
+        <div className="mt-12 w-full max-w-2xl rounded-3xl bg-white p-8 shadow-2xl dark:bg-zinc-900">
+          <h2 className="text-3xl font-bold text-zinc-800 dark:text-zinc-100 leading-tight mb-10 min-h-[120px] flex items-center">
+            {currentQuestion.question}
+          </h2>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {currentQuestion.options.map((option, idx) => {
+              let btnClass = "border-2 border-zinc-100 bg-zinc-50 text-zinc-700 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-200";
+              
+              if (isAnswered) {
+                if (option === currentQuestion.correctAnswer) {
+                  btnClass = "bg-green-500 text-white border-green-600 scale-[1.02]";
+                } else if (option === selectedAnswer && !isCorrect) {
+                  btnClass = "bg-red-500 text-white border-red-600";
+                } else {
+                  btnClass = "opacity-50 grayscale bg-zinc-100 dark:bg-zinc-800";
+                }
+              } else {
+                btnClass = "hover:border-indigo-300 hover:bg-indigo-50 dark:hover:bg-zinc-700 transition-all active:scale-95 cursor-pointer";
+              }
+
+              return (
+                <button
+                  key={idx}
+                  disabled={isAnswered}
+                  onClick={() => handleAnswer(option)}
+                  className={`flex min-h-[80px] w-full items-center justify-center rounded-2xl px-4 py-4 text-xl font-bold shadow-sm ${btnClass}`}
+                >
+                  {option}
+                </button>
+              );
+            })}
+          </div>
+
+          {isAnswered && isCorrect && (
+            <button
+              onClick={loadNextQuestion}
+              className="mt-10 flex h-16 w-full items-center justify-center gap-2 rounded-2xl bg-zinc-900 text-xl font-black text-white transition-all hover:bg-black active:scale-95"
+            >
+              {UI_TEXT.nextQuestion}
+              <ArrowRight className="h-6 w-6" />
+            </button>
+          )}
         </div>
       </div>
     );
   }
 
-  return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-zinc-50 p-4 dark:bg-zinc-950">
-      <div className="text-2xl font-bold text-zinc-500">
-        Henüz Hazır Değil...
+  if (gameState === 'GAMEOVER') {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-red-600 p-6 text-center text-white">
+        <Trophy className="h-24 w-24 mb-6 opacity-30" />
+        <h2 className="text-6xl font-black uppercase mb-4">{UI_TEXT.gameOver}</h2>
+        <div className="mb-12 rounded-3xl bg-white/20 px-10 py-6 backdrop-blur-md">
+          <div className="text-2xl font-bold opacity-80 mb-2 uppercase tracking-widest">{UI_TEXT.score}</div>
+          <div className="text-8xl font-black">{score}</div>
+        </div>
+        
+        <div className="flex flex-col gap-4 w-full max-w-xs">
+          <button
+            onClick={startGame}
+            className="flex h-16 w-full items-center justify-center rounded-2xl bg-white text-xl font-black text-red-600 shadow-xl transition-all hover:scale-105 active:scale-95"
+          >
+            {UI_TEXT.playAgain}
+          </button>
+          <button
+            onClick={() => setGameState('MENU')}
+            className="flex h-16 w-full items-center justify-center rounded-2xl border-4 border-white/40 text-xl font-bold text-white transition-all hover:bg-white/10"
+          >
+            Menü
+          </button>
+        </div>
       </div>
-      <button 
-        onClick={() => setGameState('MENU')}
-        className="mt-4 text-indigo-600 font-bold underline"
-      >
-        Menüye Dön
-      </button>
-    </div>
-  );
+    );
+  }
+
+  return null;
 }
