@@ -3,42 +3,44 @@ estimated_steps: 6
 estimated_files: 5
 ---
 
-# T01: Initialize Next.js + TypeScript project and add Tailwind
+# T01: Bootstrap Next.js + Tailwind (TypeScript)
 
 **Slice:** S01 — Project Scaffold
 **Milestone:** M001
 
 ## Description
 
-Initialize a Next.js TypeScript project skeleton in the repository root and install/configure Tailwind CSS so downstream work can use Tailwind utility classes. If `create-next-app` cannot run in the executor environment, the executor may create the minimal required files manually (package.json, tsconfig.json, pages/_app.tsx) following Next.js conventions.
+Create a runnable Next.js TypeScript app scaffold with Tailwind CSS installed and configured so downstream UI work can proceed. This establishes the project's runtime, scripts, and build pipeline.
 
 ## Steps
 
-1. Run `npx create-next-app@latest --ts .` OR create minimal manifests if the environment blocks installers.
-2. Install Tailwind CSS, PostCSS, and autoprefixer (npm i -D tailwindcss postcss autoprefixer) and run `npx tailwindcss init -p` if available.
-3. Configure `tailwind.config.js` to include `./pages/**/*.{js,ts,jsx,tsx}`, `./components/**/*.{js,ts,jsx,tsx}`, and `./src/**/*.{js,ts,jsx,tsx}` in content.
-4. Create `pages/_app.tsx` that imports `globals.css` (Tailwind base). Create `styles/globals.css` with Tailwind directives.
-5. Add npm scripts to `package.json`: `dev`, `build`, `start`, `export` (the last for static export readiness).
+1. Run `npx create-next-app@latest . --ts --eslint --import-alias "@/*"` (or equivalent) in the working directory to scaffold a TypeScript Next.js app. If prompts appear, choose defaults and confirm.
+2. Install Tailwind dependencies: `npm install -D tailwindcss postcss autoprefixer` and run `npx tailwindcss init -p` to generate `tailwind.config.js` and `postcss.config.js`.
+3. Add Tailwind directives to `src/styles/globals.css`: `@tailwind base; @tailwind components; @tailwind utilities;`.
+4. Ensure package.json contains scripts: `dev`, `build`, `start`, `export` (next export for static readiness). Adjust if needed.
+5. Run `npm run build` to verify TypeScript compilation and CSS build. Fix any immediate compilation errors (e.g., missing files) by creating minimal placeholders.
+6. Commit scaffold changes: `git add -A && git commit -m "chore(S01): bootstrap Next.js + Tailwind"`.
 
 ## Must-Haves
 
-- [ ] `package.json` with Next scripts
-- [ ] `tsconfig.json` present
-- [ ] Tailwind configured and basic `globals.css` with Tailwind directives
+- [ ] A working Next.js TypeScript app in repository root
+- [ ] Tailwind config and PostCSS present
 
 ## Verification
 
-- Run `npm run -s build` — should exit 0.
-- Run `bash .gsd/milestones/M001/slices/S01/scripts/verify-s01.sh` to run static checks.
+- `npm run build` exits 0
+- `npm run dev` starts and listens on :3000 (manual check or CI uses `npx wait-on http://localhost:3000`)
 
 ## Observability Impact
 
-This task only creates build tooling and static files — no runtime observability changes.
+- Signals added/changed: dev server stdout; build exit codes
+- How a future agent inspects this: run `npm run build` and parse output; `npm run dev` logs
+- Failure state exposed: non-zero build exit code and error logs
 
 ## Inputs
 
-- None
+- None (fresh scaffold)
 
 ## Expected Output
 
-- `package.json`, `tsconfig.json`, `pages/_app.tsx`, `styles/globals.css`, `tailwind.config.js` created or validated
+- `package.json`, `tsconfig.json`, `tailwind.config.js`, `postcss.config.js`, `src/pages/index.tsx` (placeholder)

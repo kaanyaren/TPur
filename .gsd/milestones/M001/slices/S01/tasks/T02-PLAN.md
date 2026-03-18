@@ -1,43 +1,45 @@
 ---
-estimated_steps: 7
-estimated_files: 6
+estimated_steps: 6
+estimated_files: 3
 ---
 
-# T02: Add Turkish UI files: constants, Layout component, and homepage
+# T02: Add category constants and Layout component
 
 **Slice:** S01 — Project Scaffold
 **Milestone:** M001
 
 ## Description
 
-Create the contract files downstream slices expect: category constants, a simple Layout component, and a Turkish homepage (`pages/index.tsx`). Add a minimal palette to `tailwind.config.js`. All user-visible text must be in Turkish (R001).
+Create the `src/constants.ts` module exporting the six category definitions (Turkish names, color hex codes, CSV file paths) and a simple `src/components/Layout.tsx` React component that wraps pages and renders a Turkish header. These artifacts are the contract that downstream slices (CSV parser, game loop) will consume.
 
 ## Steps
 
-1. Create `src/constants.ts` (or top-level `constants.ts`) exporting `CATEGORIES` with six entries: Bilim, Tarih, Coğrafya, Spor, Sanat, Genel Kültür. Each entry: `id`, `name` (Turkish), `color` (hex), `csvPath` (`/data/<id>.csv`).
-2. Create `components/Layout.tsx` that renders header with Turkish title "Bilgi Yarışı — Sonsuz Mod" and children area. Keep it accessible and simple for kids (large font sizes).
-3. Create `pages/index.tsx` that imports `Layout` and shows a large welcome heading "Merhaba — Bilgi Yarışı" and a primary button labeled "Başla".
-4. Update `tailwind.config.js` to include a `theme.extend.colors` section with the six category colors and comments for future icons.
-5. Run the verification script to assert files were created and contain expected Turkish strings and six categories.
+1. Create `src/constants.ts` exporting a typed array `categories` with fields: id (string), name (string, Turkish), color (hex string), csvPath (string relative path under `/data/`). Include six categories (e.g., Bilim, Tarih, Coğrafya, Edebiyat, Matematik, Genela Kültür) with high-contrast colors.
+2. Create `src/components/Layout.tsx` which accepts `children` and renders a header with Turkish title (e.g., "Merhaba — Bilgi Yarışı") and uses Tailwind classes for large, kid-friendly typography.
+3. Import and use `Layout` in `src/pages/_app.tsx` or `src/pages/index.tsx` depending on scaffold.
+4. Run `npm run build` to ensure TypeScript types and imports compile.
+5. Commit the files: `git add src/constants.ts src/components/Layout.tsx && git commit -m "feat(S01): add category constants and Layout"`.
 
 ## Must-Haves
 
-- [ ] `src/constants.ts` exports 6 categories
-- [ ] `components/Layout.tsx` exists and uses Turkish title
-- [ ] `pages/index.tsx` contains Turkish UI strings
+- [ ] `src/constants.ts` exists and exports categories
+- [ ] `src/components/Layout.tsx` exists and is used by the homepage
 
 ## Verification
 
-- `bash .gsd/milestones/M001/slices/S01/scripts/verify-s01.sh` — script checks for file existence and content probes (Turkish words and 6 category entries).
+- `npm run build` exits 0
+- The homepage renders the Turkish header (manual or via verify script in T03)
 
 ## Observability Impact
 
-No runtime instrumentation changes.
+- Signals added/changed: build logs when compiling TypeScript
+- How a future agent inspects this: run `npm run build` to catch type errors and missing imports
+- Failure state exposed: compile-time TypeScript errors
 
 ## Inputs
 
-- Output of T01 (project files and Tailwind integration)
+- `tailwind.config.js` (from T01) — to ensure Tailwind classes are resolved
 
 ## Expected Output
 
-- `src/constants.ts`, `components/Layout.tsx`, `pages/index.tsx`, updated `tailwind.config.js`
+- `src/constants.ts` and `src/components/Layout.tsx` committed to repo
